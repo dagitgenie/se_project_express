@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-The server defaults to port 3001. `npm start` runs without nodemon. Run `npm run lint` for the configured ESLint check. No test script is defined in `package.json`; these commands have not been run as part of this documentation review.
+The server defaults to port 3001. `npm start` runs without nodemon. Run `npm run lint` for the configured ESLint check. No test script is defined in `package.json`.
 
 ## Configuration
 
@@ -28,7 +28,7 @@ The server defaults to port 3001. `npm start` runs without nodemon. Run `npm run
 | `PORT` | Server port; defaults to `3001`. |
 | `JWT_SECRET` | Signing and verification secret for JWTs. Set it in the process environment; keep it out of version control. |
 
-The current configuration has a development fallback if `JWT_SECRET` is unset. Do not rely on that fallback for production. The reviewed app does not load an `.env` file automatically.
+The current configuration has a development fallback if `JWT_SECRET` is unset. Do not rely on that fallback for production. The app does not load an `.env` file automatically.
 
 ## API
 
