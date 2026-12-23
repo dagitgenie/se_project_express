@@ -1,79 +1,49 @@
-# WTWR (What to Wear?): Back End - https://drive.google.com/file/d/1P9bDe5bllFOJO5hNW8cqkogHkLY5jQPZ/view?usp=sharing
+# WTWR Backend
 
-## About the Project
+An Express and MongoDB API for the [WTWR Frontend](https://github.com/dagitgenie/se_project_react). It stores users and clothing items and supports account authentication, profile updates, item creation, deletion and likes.
 
-Live project: https://allweatherwear.twilightparadox.com
+Deployment availability has not been verified. The instructions below describe local development, not a confirmed live service.
 
-API: https://api.allweatherwear.twilightparadox.com
+## Stack and architecture
 
-Front-end project: https://github.com/dagitgenie/se_project_react
+Node.js, Express, MongoDB and Mongoose. `app.js` configures the server, database connection, middleware and router. `routes/` maps requests to `controllers/`; `models/` defines stored data. `middlewares/` handles authentication, validation, logging and errors; `errors/` and `utils/` provide supporting modules.
 
-This project is focused on creating the back-end server for the WTWR application. The server stores information for users and their clothing items so the front end can work with that information.
+## Local setup
 
-While working on this project, I am learning more about servers, databases, security, testing, and how the different parts of an application communicate with each other. Users can now create an account, sign in, update their profile, and safely manage their clothing items.
+Install Node.js and npm, and run a local MongoDB server. The current `app.js` connects to `mongodb://localhost:27017/wtwr_db`; the MongoDB URI is not configurable through an environment variable in this version.
 
-## Functionality
+Clone this repository, then from its directory:
 
-The server can currently:
-
-- Create a user account with an email and password
-- Protect passwords before saving them
-- Sign users in and give them a token
-- Display and update the current user's profile
-- Display clothing items without requiring a user to sign in
-- Let signed-in users create clothing items
-- Add and remove likes from clothing items
-- Allow users to delete only the clothing items they created
-- Check that the information being entered is valid
-- Return helpful responses when something goes wrong
-- Record server requests and errors in log files
-- Recover automatically after a crash when the deployed app is managed by PM2
-
-## Technologies and Techniques Used
-
-- **Node.js** to run the back-end code
-- **Express.js** to create the server and routes
-- **MongoDB** to store the application's information
-- **Mongoose** to work with the MongoDB database
-- **Validator** to check email addresses and URLs
-- **Celebrate and Joi** to check request data before it reaches a controller
-- **bcryptjs** to protect user passwords
-- **JSON Web Tokens** to keep users signed in
-- **CORS** to allow the front end to communicate with the server
-- Routes, controllers, models, and middleware to keep the code organized
-- Centralized error handling and custom error classes
-- **Winston** to log requests and errors
-- **Nodemon** to restart the server while I work
-- **ESLint and Prettier** to help keep the code clean and consistent
-
-## Running the Project
-
-Install the project packages:
-
-```bash
+```sh
 npm install
-```
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Start the regular server:
+The server defaults to port 3001. `npm start` runs without nodemon. Run `npm run lint` for the configured ESLint check. No test script is defined in `package.json`.
 
-```bash
-npm run start
-```
+## Configuration
 
-The server runs on port `3001` by default.
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Server port; defaults to `3001`. |
+| `JWT_SECRET` | Signing and verification secret for JWTs. Set it in the process environment; keep it out of version control. |
 
-## Checking the Code
+The current configuration has a development fallback if `JWT_SECRET` is unset. Do not rely on that fallback for production. The app does not load an `.env` file automatically.
 
-Run the following command to check the code:
+## API
 
-```bash
-npm run lint
-```
+Sign-up, sign-in and listing items are public. Sign-in returns a token; send it on the other routes as `Authorization: Bearer <token>`.
 
-Before submitting the project, the `sprint.txt` file should contain the current sprint number.
+| Method | Path | Purpose | Authentication |
+| --- | --- | --- | --- |
+| POST | `/signup` | Create an account | No |
+| POST | `/signin` | Sign in | No |
+| GET | `/items` | List clothing items | No |
+| GET | `/users/me` | Get the current user | Bearer token |
+| PATCH | `/users/me` | Update the current profile | Bearer token |
+| POST | `/items` | Create a clothing item | Bearer token |
+| DELETE | `/items/:itemId` | Delete an owned item | Bearer token |
+| PUT | `/items/:itemId/likes` | Like an item | Bearer token |
+| DELETE | `/items/:itemId/likes` | Remove a like | Bearer token |
+
+Request validation is implemented in `middlewares/validation.js`; models and controllers define the data and behavior. Review those files for current field requirements and responses.
